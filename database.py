@@ -4,7 +4,6 @@ conn = sqlite3.connect("expense_tracker.db")
 conn.execute("PRAGMA foreign_keys = ON")
 cursor = conn.cursor()
 
-
 def createTables():
 
     print("Database Connected Successfully")

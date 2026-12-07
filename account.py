@@ -1,20 +1,22 @@
 import sqlite3
+from argon2 import PasswordHasher #it provides the argon2-cffi library
+from argon2.exceptions import VerifyMismatchError
 class Account:
     #-------------------Constructor-------------------------------------------
     def __init__(self,conn):
         self.username=None
-        self.password=None 
-        self.conn=conn
-        self.cursor=conn.cursor()
-        self.expenses={}
-        self.expenseId=0
+        self.password=None #Library to install pip install argon2-cffi
+        self.conn=conn #DataBase Connection
+        self.cursor=conn.cursor() 
         self.userId=None
+        self.passwordHasher = PasswordHasher() #it has two methods hash and verify
 
     #-----------------Creating User Account---------------------------------------
     def createAccount(self,username,password):
+        hassedPassword=self.passwordHasher.hash(password) #.hash is to provide a hash to this function
         self.cursor.execute(
             "INSERT INTO userAccount(username,password) VALUES (?,?)",
-            (username,password)
+            (username,hassedPassword)
 
         )
         self.conn.commit()
@@ -25,15 +27,29 @@ class Account:
     #---------------------------Login Account----------------------------------------
     def loginAccount(self,username,password):
         self.cursor.execute(
-            "SELECT userId FROM userAccount WHERE username=? AND password=?",
-            (username,password)
+            "SELECT userId,password FROM userAccount WHERE username=?", #selecting userid and hassed password using username
+            (username,)
         )
         result=self.cursor.fetchone()
         if result:
             self.userId=result[0]
-            print("Login Successfull")
-            return result[0]
+            hassedPassword=result[1]
+            isValid=self.passwordValid(hassedPassword,password)
+            if isValid:
+                print("Login Successfull")
+                return result[0]
+            else:
+                return 
+        print("Username Not Found") #There is No result found 
         return None
+
+    def passwordValid(self,hassedPassword,plainPassword):
+        try:
+            isValid=self.passwordHasher.verify  (hassedPassword,plainPassword) #verify is used to check is that correct password comparing it to hashed password
+        except VerifyMismatchError:
+            print("Incorrect Password")
+            return False 
+        return True
 
     def changePassword(self,oldPassword,newPassword):
         self.cursor.execute(
@@ -41,9 +57,10 @@ class Account:
             (self.userId,)
         )
         result=self.cursor.fetchone()
-        if result[0] != oldPassword:
-            print("Enter Your Old password Correctly")
-            return 
+        hassedPassword=result[0]
+        isValid=self.passwordValid(hassedPassword,newPassword)
+        if isValid == False:
+            return  
         self.cursor.execute(
             "UPDATE userAccount SET password=? WHERE userId=?",
             (newPassword,self.userId)
@@ -67,14 +84,11 @@ class Account:
 
     #--------------------Adding Expenses In dictonary---------------------------------
     def addExpense(self,Expense):
-        self.expenses[self.expenseId]=Expense
-        id=self.expenseId
         self.cursor.execute(
             "INSERT INTO Expenses(userId,amount,purpose,date,time) VALUES(?,?,?,?,?)",
-            (self.userId,self.expenses[id].amount,self.expenses[id].purpose,self.expenses[id].date,self.expenses[id].time)
+            (self.userId,Expense.amount,Expense.purpose,Expense.date,Expense.time)
         )
         self.conn.commit()
-        self.expenseId+=1
         print("Expense Added Successfully!")
 
     #--------------------Displaying All Expenses----------------------------------------  

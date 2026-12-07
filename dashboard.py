@@ -64,11 +64,20 @@ class menuForm:
             password=input("Enter Password:")
             if not name or not password:
                 raise ValueError("Field cannot be empty")
+            
+            while True:
+                    isValid=self.strongPassword(password)
+                    if isValid:
+                        break
+                    print("It is a Weak Passoword Try Again!!")
+                    password=input("Enter Password:")
+
             self.account.createAccount(name,password)
+            
         except ValueError as e:
             print(e)
 
-    #-----------------------------------------Loin Account-------------------------------------
+    #-----------------------------------------Login Account-------------------------------------
     def login(self):
         try:
             username=input("Enter Your Username:")
@@ -143,6 +152,12 @@ class menuForm:
                     try:
                         if not oldPassword or not newPassword:
                             raise ValueError("Passwords Cannot be empty")
+                        while True:
+                            isValid=self.strongPassword(newPassword)
+                            if isValid:
+                                break 
+                            newPassword=input("Enter Your new Password:")
+
                         self.account.changePassword(oldPassword,newPassword)
                     except ValueError as e:
                         print(e)
@@ -152,6 +167,31 @@ class menuForm:
                     print("Enter only range(1-2)")
         except Exception:
             print("Enter only Numerical Values")
+
+    #--------------------------------------Password Validations---------------------------------------------
+    def strongPassword(self,password):
+        length=0
+        isLowerCase=0
+        isUpperCase=0
+        isDigit=0
+        isSpecial=0
+        for i in password:
+            if ord(i)>=48 and ord(i)<=57:
+                isDigit=1 
+            elif ord(i)>=65 and ord(i)<=90:
+                isUpperCase=1 
+            elif ord(i)>=97 and ord(i)<=122:
+                isLowerCase=1 
+            elif i == " ":
+                length-=1
+            else:
+                isSpecial=1 
+            length+=1
+        if isLowerCase and isUpperCase and isDigit and isSpecial and length>=8:
+            return True 
+        return False
+
+
 
     def ExpenseMenu(self):
         while True:
