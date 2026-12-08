@@ -1,12 +1,14 @@
 from account import Account
-from dashboard import menuForm
+from dashboard.login import loginMenu
+from dashboard.main_menu import Mainmenu
 from database import conn
 
 def main():
     try:
         user=Account(conn)
-        menu=menuForm(user)
-        result=menu.loginMenu()
+        menu=Mainmenu(user)
+        login=loginMenu(user)
+        result=login.loginMenu()
         if result:
             menu.showMenu()
         else:

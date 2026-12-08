@@ -45,7 +45,7 @@ class Account:
 
     def passwordValid(self,hassedPassword,plainPassword):
         try:
-            isValid=self.passwordHasher.verify  (hassedPassword,plainPassword) #verify is used to check is that correct password comparing it to hashed password
+            isValid=self.passwordHasher.verify(hassedPassword,plainPassword) #verify is used to check is that correct password comparing it to hashed password
         except VerifyMismatchError:
             print("Incorrect Password")
             return False 
@@ -58,12 +58,14 @@ class Account:
         )
         result=self.cursor.fetchone()
         hassedPassword=result[0]
-        isValid=self.passwordValid(hassedPassword,newPassword)
+        isValid=self.passwordValid(hassedPassword,oldPassword)
         if isValid == False:
+            print("You entered the Wrong Password")
             return  
+        newHassedPassword=self.passwordHasher.hash(newPassword)
         self.cursor.execute(
             "UPDATE userAccount SET password=? WHERE userId=?",
-            (newPassword,self.userId)
+            (newHassedPassword,self.userId)
         )
         self.conn.commit()
         print("Password Changed Successfully!!")
@@ -82,7 +84,7 @@ class Account:
 
 
 
-    #--------------------Adding Expenses In dictonary---------------------------------
+    #--------------------Adding Expenses---------------------------------
     def addExpense(self,Expense):
         self.cursor.execute(
             "INSERT INTO Expenses(userId,amount,purpose,date,time) VALUES(?,?,?,?,?)",
